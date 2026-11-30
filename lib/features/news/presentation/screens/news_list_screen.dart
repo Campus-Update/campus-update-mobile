@@ -87,7 +87,15 @@ class NewsListScreen extends ConsumerWidget {
             // News List Content
             Expanded(
               child: newsAsync.when(
-                loading: () => const Center(child: Loader()),
+                // Card-shaped placeholders rather than a spinner.
+                loading: () => const SingleChildScrollView(
+                  physics: NeverScrollableScrollPhysics(),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: AppSpacing.gutter,
+                    vertical: AppSpacing.md,
+                  ),
+                  child: ContentListSkeleton(count: 6),
+                ),
                 error: (error, _) => Center(
                   child: ErrorState(
                     message: 'Failed to load news updates.',
@@ -140,12 +148,8 @@ class NewsListScreen extends ConsumerWidget {
                             (_) =>
                                 ref.read(newsListProvider.notifier).loadMore(),
                           );
-                          return const Padding(
-                            padding: EdgeInsets.symmetric(
-                              vertical: AppSpacing.md,
-                            ),
-                            child: Loader(),
-                          );
+                          // The next page's first card, in grey.
+                          return const ContentListSkeleton(count: 1);
                         }
                         final article = articles[index];
                         return ContentCard(

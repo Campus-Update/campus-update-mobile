@@ -841,10 +841,9 @@ class _SectionFeed extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return items.when(
-      loading: () => const Padding(
-        padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
-        child: Loader(),
-      ),
+      // Card-shaped placeholders rather than a spinner, so the page already
+      // has its layout while the feed loads.
+      loading: () => const ContentListSkeleton(),
       error: (error, _) => ErrorState(
         message: error is ApiException
             ? error.message
