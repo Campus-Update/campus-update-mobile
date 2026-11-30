@@ -9,6 +9,7 @@ import '../../../../shared/widgets/widgets.dart';
 import '../../../profile/data/profile_providers.dart';
 import '../../data/events_repository.dart';
 import '../event_action_handlers.dart';
+import '../widgets/events_skeleton.dart';
 import '../widgets/event_card.dart';
 import '../widgets/featured_event_card.dart';
 
@@ -73,10 +74,7 @@ class EventsListScreen extends ConsumerWidget {
                 const SizedBox(height: AppSpacing.md),
 
                 if (events.isLoading)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: AppSpacing.xxl),
-                    child: Loader(),
-                  )
+                  const EventsSkeleton()
                 else if (events.hasError)
                   ErrorState(
                     message: "Couldn't load events.",
