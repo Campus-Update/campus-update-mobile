@@ -26,6 +26,7 @@ export 'loader.dart';
 export 'screen_header.dart';
 export 'screen_title.dart';
 export 'section_header.dart';
+export 'skeleton.dart';
 export 'social_button.dart';
 export 'step_progress.dart';
 export 'source_badge.dart';

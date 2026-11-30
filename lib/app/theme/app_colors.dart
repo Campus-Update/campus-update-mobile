@@ -161,6 +161,11 @@ abstract final class AppColors {
   static const indigoSplash = Color(0x0D4338CA);
   static const indigoHighlight = Color(0x054338CA);
 
+  /// Loading placeholders: the resting block and the light that sweeps
+  /// across it.
+  static const skeletonBase = Color(0xFFEEEFF2);
+  static const skeletonHighlight = Color(0xFFF8F8FA);
+
   /// The live/breaking marker on the home feed.
   ///
   /// Measured off the home design export as #ED0000 — brighter and more
