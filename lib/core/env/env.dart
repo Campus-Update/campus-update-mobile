@@ -19,10 +19,13 @@ abstract final class Env {
   /// its own.
   static const _devUrl = _stagingUrl;
 
-  /// The deployed staging API.
-  static const _stagingUrl = 'https://campus-update-api-staging.vercel.app';
+  /// The deployed staging API, on Google Cloud Run. The old Vercel staging
+  /// deployment is disabled (402).
+  static const _stagingUrl =
+      'https://campus-update-api-staging-182508374043.us-east1.run.app';
 
-  /// The production API.
+  /// The production API. The backend team says this is an old build; don't
+  /// point at it until they say production is current.
   static const _prodUrl = 'https://campus-update-api.vercel.app';
 
   static const Flavor flavor = bool.hasEnvironment('FLAVOR')
