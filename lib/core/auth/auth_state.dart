@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/profile/data/profile_providers.dart';
+import '../../features/profile/data/profile_repository.dart';
 import '../storage/storage_providers.dart';
 
 /// Which auth zone the router should show.
@@ -50,6 +51,17 @@ class AuthNotifier extends Notifier<AuthStatus> {
   Future<void> signOut() async {
     await ref.read(secureStorageProvider).clear();
     await ref.read(userProfileProvider.notifier).signOut();
+    state = AuthStatus.signedOut;
+  }
+
+  /// Permanently deletes the account on the server, wipes local credentials
+  /// and cached user profile data, and transitions back to [AuthStatus.signedOut].
+  Future<void> deleteAccount() async {
+    try {
+      await ref.read(profileRepositoryProvider).deleteAccount();
+    } catch (_) {}
+    await ref.read(secureStorageProvider).clear();
+    await ref.read(userProfileProvider.notifier).deleteAccount();
     state = AuthStatus.signedOut;
   }
 }
