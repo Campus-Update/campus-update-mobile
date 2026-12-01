@@ -211,17 +211,13 @@ class SettingsScreen extends ConsumerWidget {
         await ref.read(authProvider.notifier).deleteAccount();
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Your account has been deleted.'),
-            ),
+            const SnackBar(content: Text('Your account has been deleted.')),
           );
         }
       } catch (e) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Could not delete account: $e'),
-            ),
+            SnackBar(content: Text('Could not delete account: $e')),
           );
         }
       }

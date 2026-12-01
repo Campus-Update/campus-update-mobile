@@ -177,87 +177,93 @@ void main() {
   });
 
   group('ProfileScreen delete account button', () {
-    testWidgets('displays Delete account and shows confirmation dialog on tap',
-        (tester) async {
-      final fakeRepo = _FakeProfileRepo();
-      final fakeStorage = _FakeSecureStorage();
+    testWidgets(
+      'displays Delete account and shows confirmation dialog on tap',
+      (tester) async {
+        final fakeRepo = _FakeProfileRepo();
+        final fakeStorage = _FakeSecureStorage();
 
-      final container = ProviderContainer(
-        overrides: [
-          prefsStorageProvider.overrideWithValue(storage),
-          secureStorageProvider.overrideWithValue(fakeStorage),
-          profileRepositoryProvider.overrideWithValue(fakeRepo),
-          schoolsProvider.overrideWith(
-            (ref) => Future.value([defaultLeadCityUniversity]),
-          ),
-        ],
-      );
-
-      await container.read(userProfileProvider.notifier).setProfile(
-            const UserProfile(
-              firstName: 'Jane',
-              lastName: 'Doe',
-              email: 'jane@example.com',
+        final container = ProviderContainer(
+          overrides: [
+            prefsStorageProvider.overrideWithValue(storage),
+            secureStorageProvider.overrideWithValue(fakeStorage),
+            profileRepositoryProvider.overrideWithValue(fakeRepo),
+            schoolsProvider.overrideWith(
+              (ref) => Future.value([defaultLeadCityUniversity]),
             ),
-          );
+          ],
+        );
 
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: MaterialApp(
-            theme: AppTheme.light(),
-            home: const ProfileScreen(),
+        await container
+            .read(userProfileProvider.notifier)
+            .setProfile(
+              const UserProfile(
+                firstName: 'Jane',
+                lastName: 'Doe',
+                email: 'jane@example.com',
+              ),
+            );
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp(
+              theme: AppTheme.light(),
+              home: const ProfileScreen(),
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      // Find the Delete account button below Sign out
-      final deleteBtn = find.text('Delete account');
-      expect(deleteBtn, findsOneWidget);
+        // Find the Delete account button below Sign out
+        final deleteBtn = find.text('Delete account');
+        expect(deleteBtn, findsOneWidget);
 
-      await tester.ensureVisible(deleteBtn);
-      await tester.tap(deleteBtn);
-      await tester.pumpAndSettle();
+        await tester.ensureVisible(deleteBtn);
+        await tester.tap(deleteBtn);
+        await tester.pumpAndSettle();
 
-      expect(find.text('Delete Account?'), findsOneWidget);
-    });
+        expect(find.text('Delete Account?'), findsOneWidget);
+      },
+    );
   });
 
   group('SettingsScreen delete account button', () {
-    testWidgets('displays Delete account and shows confirmation dialog on tap',
-        (tester) async {
-      final fakeRepo = _FakeProfileRepo();
-      final fakeStorage = _FakeSecureStorage();
+    testWidgets(
+      'displays Delete account and shows confirmation dialog on tap',
+      (tester) async {
+        final fakeRepo = _FakeProfileRepo();
+        final fakeStorage = _FakeSecureStorage();
 
-      final container = ProviderContainer(
-        overrides: [
-          prefsStorageProvider.overrideWithValue(storage),
-          secureStorageProvider.overrideWithValue(fakeStorage),
-          profileRepositoryProvider.overrideWithValue(fakeRepo),
-        ],
-      );
+        final container = ProviderContainer(
+          overrides: [
+            prefsStorageProvider.overrideWithValue(storage),
+            secureStorageProvider.overrideWithValue(fakeStorage),
+            profileRepositoryProvider.overrideWithValue(fakeRepo),
+          ],
+        );
 
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: MaterialApp(
-            theme: AppTheme.light(),
-            home: const SettingsScreen(),
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp(
+              theme: AppTheme.light(),
+              home: const SettingsScreen(),
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      // Find the Delete account link under active sessions
-      final deleteBtn = find.text('Delete account');
-      expect(deleteBtn, findsOneWidget);
+        // Find the Delete account link under active sessions
+        final deleteBtn = find.text('Delete account');
+        expect(deleteBtn, findsOneWidget);
 
-      await tester.ensureVisible(deleteBtn);
-      await tester.tap(deleteBtn);
-      await tester.pumpAndSettle();
+        await tester.ensureVisible(deleteBtn);
+        await tester.tap(deleteBtn);
+        await tester.pumpAndSettle();
 
-      expect(find.text('Delete Account?'), findsOneWidget);
-    });
+        expect(find.text('Delete Account?'), findsOneWidget);
+      },
+    );
   });
 }
