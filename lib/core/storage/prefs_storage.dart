@@ -74,6 +74,17 @@ class PrefsStorage {
     await _prefs.remove(_currentUserEmail);
   }
 
+  /// Completely removes all stored user data for [email], including their
+  /// cached profile and saved articles list.
+  Future<void> deleteUserData(String email) async {
+    final normalized = email.toLowerCase().trim();
+    await _prefs.remove(_profileKeyFor(normalized));
+    await _prefs.remove('saved_articles_$normalized');
+    if (currentUserEmail?.toLowerCase().trim() == normalized) {
+      await _prefs.remove(_currentUserEmail);
+    }
+  }
+
   /// Saved articles are kept per account, so two people signing in on one
   /// phone keep separate lists.
   String get _savedArticlesKey =>

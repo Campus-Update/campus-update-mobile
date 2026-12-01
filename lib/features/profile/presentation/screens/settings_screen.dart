@@ -8,7 +8,10 @@ import '../../../../app/router.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_button.dart';
+import '../../../../core/auth/auth_state.dart';
 import '../../data/preferences_provider.dart';
+import '../../data/profile_providers.dart';
+import '../widgets/delete_account_dialog.dart';
 import '../widgets/logout_confirmation_dialog.dart';
 import '../widgets/profile_screen_header.dart';
 
@@ -175,6 +178,22 @@ class SettingsScreen extends ConsumerWidget {
                         ),
                       ),
                     ),
+                    if (ref.watch(deleteAccountEnabledProvider)) ...[
+                      const SizedBox(height: 20),
+                      GestureDetector(
+                        onTap: () => _handleDeleteAccount(context, ref),
+                        child: const Text(
+                          'Delete account',
+                          style: TextStyle(
+                            fontFamily: AppFonts.family,
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.dangerBright,
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -183,6 +202,26 @@ class SettingsScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _handleDeleteAccount(BuildContext context, WidgetRef ref) async {
+    final confirmed = await DeleteAccountDialog.show(context);
+    if (confirmed == true && context.mounted) {
+      try {
+        await ref.read(authProvider.notifier).deleteAccount();
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Your account has been deleted.')),
+          );
+        }
+      } catch (e) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Could not delete account: $e')),
+          );
+        }
+      }
+    }
   }
 }
 

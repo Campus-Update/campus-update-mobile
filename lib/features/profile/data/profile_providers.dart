@@ -201,7 +201,28 @@ class UserProfileNotifier extends Notifier<UserProfile?> {
       await ref.read(prefsStorageProvider).clearCurrentUser();
     } catch (_) {}
   }
+
+  /// Wipes all cached profile data and settings for the active user upon
+  /// account deletion.
+  Future<void> deleteAccount() async {
+    final currentEmail =
+        state?.email ?? ref.read(prefsStorageProvider).currentUserEmail;
+    state = null;
+    if (currentEmail != null && currentEmail.isNotEmpty) {
+      try {
+        await ref.read(prefsStorageProvider).deleteUserData(currentEmail);
+      } catch (_) {}
+    } else {
+      try {
+        await ref.read(prefsStorageProvider).clearCurrentUser();
+      } catch (_) {}
+    }
+  }
 }
+
+/// Feature flag controlling whether the Delete Account entry points are shown.
+/// Enabled by default for App Store Guideline 5.1.1(v) compliance.
+final deleteAccountEnabledProvider = Provider<bool>((ref) => true);
 
 final userProfileProvider = NotifierProvider<UserProfileNotifier, UserProfile?>(
   UserProfileNotifier.new,
