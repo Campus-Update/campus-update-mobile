@@ -87,6 +87,9 @@ class _FakeProfileRepo implements ProfileRepository {
     required String currentPassword,
     required String newPassword,
   }) async {}
+
+  @override
+  Future<void> deleteAccount() async {}
 }
 
 Future<ProviderContainer> boot(

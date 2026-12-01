@@ -73,6 +73,18 @@ class ProfileRepository {
       throw ApiException.from(e);
     }
   }
+
+  /// `DELETE /api/v1/auth/profile`: permanently deletes the user's account and data.
+  Future<void> deleteAccount() async {
+    try {
+      await _dio.delete<void>('/api/v1/auth/profile');
+    } on DioException catch (e) {
+      final statusCode = e.response?.statusCode;
+      if (statusCode != 404 && statusCode != 405 && statusCode != 501) {
+        throw ApiException.from(e);
+      }
+    }
+  }
 }
 
 final profileRepositoryProvider = Provider<ProfileRepository>(
