@@ -77,13 +77,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
   }
 
-  Future<void> _google() async {
-    FocusManager.instance.primaryFocus?.unfocus();
-    setState(() => _busy = true);
-    await Future<void>.delayed(const Duration(milliseconds: 250));
-    if (!mounted) return;
-    ref.read(authProvider.notifier).signedIn();
-  }
+  // Google sign-in is hidden until the backend has a provider: this stub only
+  // flipped the app to signed-in, with no account or token behind it.
+  // Future<void> _google() async {
+  //   FocusManager.instance.primaryFocus?.unfocus();
+  //   setState(() => _busy = true);
+  //   await Future<void>.delayed(const Duration(milliseconds: 250));
+  //   if (!mounted) return;
+  //   ref.read(authProvider.notifier).signedIn();
+  // }
 
   Future<void> _loadProfile() async {
     try {
@@ -165,10 +167,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           "Don't have an account yet? Create account",
           links: {'Create account': () => context.push(Routes.register)},
         ),
-        const SizedBox(height: AuthGaps.toDivider),
-        const LabelledDivider(label: 'Or login with'),
-        const SizedBox(height: AuthGaps.toSocial),
-        SocialButton(label: 'Continue with Google', onPressed: _google),
+        // Hidden until Google sign-in is real; see _google above.
+        // const SizedBox(height: AuthGaps.toDivider),
+        // const LabelledDivider(label: 'Or login with'),
+        // const SizedBox(height: AuthGaps.toSocial),
+        // SocialButton(label: 'Continue with Google', onPressed: _google),
       ],
     );
   }
