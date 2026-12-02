@@ -12,7 +12,7 @@ import '../../../../core/auth/auth_state.dart';
 import '../../data/preferences_provider.dart';
 import '../../data/profile_providers.dart';
 import '../widgets/delete_account_dialog.dart';
-import '../widgets/logout_confirmation_dialog.dart';
+// import '../widgets/logout_confirmation_dialog.dart';
 import '../widgets/profile_screen_header.dart';
 
 /// Screen allowing the user to manage authentication, security switches,
@@ -69,20 +69,22 @@ class SettingsScreen extends ConsumerWidget {
                               notifier.updatePreferences(pushNotification: val),
                             ),
                           ),
-                          const SizedBox(height: 12),
-                          _SettingsSwitchRow(
-                            title: 'Two-Factor Authentication',
-                            value: prefs.twoFactorAuth,
-                            onChanged: (val) =>
-                                notifier.updatePreferences(twoFactorAuth: val),
-                          ),
-                          const SizedBox(height: 12),
-                          _SettingsSwitchRow(
-                            title: 'Pass-key',
-                            value: prefs.passKey,
-                            onChanged: (val) =>
-                                notifier.updatePreferences(passKey: val),
-                          ),
+                          // Two-Factor Authentication and Pass-key are hidden until the API
+                          // supports them: the switches only flipped a local value.
+                          // const SizedBox(height: 12),
+                          // _SettingsSwitchRow(
+                          // title: 'Two-Factor Authentication',
+                          // value: prefs.twoFactorAuth,
+                          // onChanged: (val) =>
+                          // notifier.updatePreferences(twoFactorAuth: val),
+                          // ),
+                          // const SizedBox(height: 12),
+                          // _SettingsSwitchRow(
+                          // title: 'Pass-key',
+                          // value: prefs.passKey,
+                          // onChanged: (val) =>
+                          // notifier.updatePreferences(passKey: val),
+                          // ),
                           const SizedBox(height: 16),
                           AppButton(
                             label: 'Change Password',
@@ -94,90 +96,92 @@ class SettingsScreen extends ConsumerWidget {
                       ),
                     ),
 
-                    const SizedBox(height: 24),
+                    // Active Sessions and "Logout from all devices" are hidden until the
+                    // API lists sessions: the row was hardcoded and the logout did nothing.
+                    // const SizedBox(height: 24),
 
-                    // Section 2: Active Sessions
-                    const Text(
-                      'Active Sessions',
-                      style: TextStyle(
-                        fontFamily: AppFonts.family,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w400,
-                        color: AppColors.neutral500,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        // Phone icon: square grey box, no separate border stroke.
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: AppColors.fieldHintDot,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: const Icon(
-                            Icons.phone_iphone_rounded,
-                            size: 24,
-                            color: AppColors.neutral700,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        const Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'iPhone 13',
-                                style: TextStyle(
-                                  fontFamily: AppFonts.family,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.graphite,
-                                ),
-                              ),
-                              SizedBox(height: 2),
-                              Text(
-                                'This Device  •  Lagos, Nigeria',
-                                style: TextStyle(
-                                  fontFamily: AppFonts.family,
-                                  fontSize: 12,
-                                  color: AppColors.neutral500,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    GestureDetector(
-                      onTap: () async {
-                        final confirmed = await LogoutConfirmationDialog.show(
-                          context,
-                        );
-                        if (confirmed == true && context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                'Logged out of all other active sessions',
-                              ),
-                            ),
-                          );
-                        }
-                      },
-                      child: const Text(
-                        'Logout from all devices',
-                        style: TextStyle(
-                          fontFamily: AppFonts.family,
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.graphite,
-                          decoration: TextDecoration.underline,
-                        ),
-                      ),
-                    ),
+                    // // Section 2: Active Sessions
+                    // const Text(
+                    // 'Active Sessions',
+                    // style: TextStyle(
+                    // fontFamily: AppFonts.family,
+                    // fontSize: 13,
+                    // fontWeight: FontWeight.w400,
+                    // color: AppColors.neutral500,
+                    // ),
+                    // ),
+                    // const SizedBox(height: 12),
+                    // Row(
+                    // children: [
+                    // // Phone icon: square grey box, no separate border stroke.
+                    // Container(
+                    // width: 40,
+                    // height: 40,
+                    // decoration: BoxDecoration(
+                    // color: AppColors.fieldHintDot,
+                    // borderRadius: BorderRadius.circular(8),
+                    // ),
+                    // child: const Icon(
+                    // Icons.phone_iphone_rounded,
+                    // size: 24,
+                    // color: AppColors.neutral700,
+                    // ),
+                    // ),
+                    // const SizedBox(width: 12),
+                    // const Expanded(
+                    // child: Column(
+                    // crossAxisAlignment: CrossAxisAlignment.start,
+                    // children: [
+                    // Text(
+                    // 'iPhone 13',
+                    // style: TextStyle(
+                    // fontFamily: AppFonts.family,
+                    // fontSize: 14,
+                    // fontWeight: FontWeight.w600,
+                    // color: AppColors.graphite,
+                    // ),
+                    // ),
+                    // SizedBox(height: 2),
+                    // Text(
+                    // 'This Device  •  Lagos, Nigeria',
+                    // style: TextStyle(
+                    // fontFamily: AppFonts.family,
+                    // fontSize: 12,
+                    // color: AppColors.neutral500,
+                    // ),
+                    // ),
+                    // ],
+                    // ),
+                    // ),
+                    // ],
+                    // ),
+                    // const SizedBox(height: 16),
+                    // GestureDetector(
+                    // onTap: () async {
+                    // final confirmed = await LogoutConfirmationDialog.show(
+                    // context,
+                    // );
+                    // if (confirmed == true && context.mounted) {
+                    // ScaffoldMessenger.of(context).showSnackBar(
+                    // const SnackBar(
+                    // content: Text(
+                    // 'Logged out of all other active sessions',
+                    // ),
+                    // ),
+                    // );
+                    // }
+                    // },
+                    // child: const Text(
+                    // 'Logout from all devices',
+                    // style: TextStyle(
+                    // fontFamily: AppFonts.family,
+                    // fontSize: 13.5,
+                    // fontWeight: FontWeight.w500,
+                    // color: AppColors.graphite,
+                    // decoration: TextDecoration.underline,
+                    // ),
+                    // ),
+                    // ),
                     if (ref.watch(deleteAccountEnabledProvider)) ...[
                       const SizedBox(height: 20),
                       GestureDetector(
