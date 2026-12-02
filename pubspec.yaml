@@ -97,6 +97,7 @@ flutter:
   assets:
     - assets/images/
     - assets/icons/
+    - shorebird.yaml
 
   # Archivo is the sole typeface: Regular 400 for body and labels,
   # Medium 500 for headings, buttons and active navigation.
