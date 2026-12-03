@@ -58,6 +58,17 @@ class AuthNotifier extends Notifier<AuthStatus> {
     state = AuthStatus.signedOut;
   }
 
+  /// The API refused to refresh the session. Like [signOut], but without the
+  /// server call to take this phone off the account: it runs inside the
+  /// failed refresh, so an authenticated call here would wait on that same
+  /// refresh and never finish. Deleting the push token still stops alerts.
+  Future<void> sessionExpired() async {
+    await ref.read(pushServiceProvider).stop(removeFromServer: false);
+    await ref.read(secureStorageProvider).clear();
+    await ref.read(userProfileProvider.notifier).signOut();
+    state = AuthStatus.signedOut;
+  }
+
   /// Permanently deletes the account on the server, wipes local credentials
   /// and cached user profile data, and transitions back to [AuthStatus.signedOut].
   Future<void> deleteAccount() async {
