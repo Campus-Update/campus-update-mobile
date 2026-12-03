@@ -45,6 +45,7 @@ dependencies:
   image_picker: ^1.2.2
   url_launcher: ^6.3.2
   add_2_calendar: ^3.0.1
+  share_plus: ^11.1.0
 
 dev_dependencies:
   flutter_test:

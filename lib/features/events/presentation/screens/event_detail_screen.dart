@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
+import '../../../../shared/utils/share_service.dart';
 import '../../../../shared/widgets/widgets.dart';
 import '../../data/events_repository.dart';
 import '../event_action_handlers.dart';
@@ -57,16 +58,13 @@ class EventDetailScreen extends ConsumerWidget {
           ),
         ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.share_outlined, color: AppColors.graphite),
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Event link copied to clipboard'),
-                  duration: Duration(seconds: 2),
-                ),
-              );
-            },
+          Builder(
+            builder: (shareContext) => IconButton(
+              icon: const Icon(Icons.share_outlined, color: AppColors.graphite),
+              onPressed: () => ref
+                  .read(shareServiceProvider)
+                  .shareEvent(shareContext, event),
+            ),
           ),
           const SizedBox(width: AppSpacing.sm),
         ],
