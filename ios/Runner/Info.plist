@@ -46,7 +46,7 @@
 		<key>UIStatusBarHidden</key>
 		<true/>
 		<key>UIViewControllerBasedStatusBarAppearance</key>
-		<false/>
+		<true/>
 		<key>NSCalendarsUsageDescription</key>
 		<string>Campus Update adds the events you choose to your calendar.</string>
 		<key>NSCalendarsWriteOnlyAccessUsageDescription</key>

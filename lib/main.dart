@@ -1,5 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -10,6 +11,14 @@ import 'firebase_options.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // iOS launches with the status bar hidden (Info.plist) so the native splash
+  // fills the screen. Show it again for the app itself: the splash screen
+  // restores it only when it is disposed, and a launch that skips building
+  // it would leave the time and battery hidden everywhere.
+  await SystemChrome.setEnabledSystemUIMode(
+    SystemUiMode.edgeToEdge,
+    overlays: SystemUiOverlay.values,
+  );
 
   // Loaded here so preferences can be read synchronously everywhere else —
   // the router needs to know on the first frame whether onboarding was seen.
