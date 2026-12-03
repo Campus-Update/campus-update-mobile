@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
+import '../../../../core/links/website_links.dart';
 import '../../../../shared/utils/validators.dart';
 import '../../domain/registration_draft.dart';
 import '../../../../shared/widgets/widgets.dart';
@@ -147,7 +148,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     );
   }
 
-  // No destinations published yet; wired when the URLs are settled.
-  void _openTerms() {}
-  void _openPrivacy() {}
+  void _openTerms() => WebsiteLinks.open(WebsiteLinks.terms);
+  void _openPrivacy() => WebsiteLinks.open(WebsiteLinks.privacy);
 }
