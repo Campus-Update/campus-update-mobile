@@ -15,8 +15,10 @@ class CampusUpdateApp extends ConsumerWidget {
       title: 'Campus Update',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
-      themeMode: ThemeMode.system,
+      // The screens are designed light-only and most paint a white
+      // background, so following a phone's dark mode would put light text on
+      // white. Bring back dark mode only with a dark design for every screen.
+      themeMode: ThemeMode.light,
       routerConfig: ref.watch(routerProvider),
     );
   }
