@@ -442,40 +442,19 @@ void main() {
   });
 
   group('SupportScreen', () {
-    testWidgets(
-      'renders all support options, coming soon badge, and action button',
-      (tester) async {
-        await tester.pumpWidget(createTestWidget(const SupportScreen()));
-        await tester.pumpAndSettle();
-
-        expect(find.text('Support'), findsOneWidget);
-        expect(find.text('Call Us'), findsOneWidget);
-        expect(find.text('Send an Email'), findsOneWidget);
-        expect(find.text('Frequently Asked Questions'), findsOneWidget);
-        expect(find.text('Chat With Support'), findsOneWidget);
-        expect(find.text('Coming Soon'), findsOneWidget);
-        expect(find.text('Instagram'), findsOneWidget);
-        expect(find.text('X (Twitter)'), findsOneWidget);
-        expect(find.text('WhatsApp'), findsOneWidget);
-        expect(find.text('Save changes'), findsOneWidget);
-      },
-    );
-
-    testWidgets('tapping Call Us shows support telephone options', (
-      tester,
-    ) async {
+    testWidgets('renders the support options', (tester) async {
       await tester.pumpWidget(createTestWidget(const SupportScreen()));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Call Us'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Call Campus Support'), findsOneWidget);
-      expect(find.text('Student Helpdesk Line'), findsOneWidget);
-      expect(find.text('+234 800 5323 2489'), findsOneWidget);
+      expect(find.text('Support'), findsOneWidget);
+      expect(find.text('Send an Email'), findsOneWidget);
+      expect(find.text('Frequently Asked Questions'), findsOneWidget);
+      expect(find.text('Visit our website'), findsOneWidget);
+      expect(find.text('Terms of Service'), findsOneWidget);
+      expect(find.text('Privacy Policy'), findsOneWidget);
     });
 
-    testWidgets('tapping Send an Email shows support email options', (
+    testWidgets('tapping Send an Email shows the support address', (
       tester,
     ) async {
       await tester.pumpWidget(createTestWidget(const SupportScreen()));
@@ -484,38 +463,8 @@ void main() {
       await tester.tap(find.text('Send an Email'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Send an Email'), findsWidgets);
-      expect(find.text('Support Desk'), findsOneWidget);
-      expect(find.text('support@leadcity.edu.ng'), findsOneWidget);
-    });
-
-    testWidgets('tapping Chat With Support shows coming soon message', (
-      tester,
-    ) async {
-      await tester.pumpWidget(createTestWidget(const SupportScreen()));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.text('Chat With Support'));
-      await tester.pumpAndSettle();
-
-      expect(
-        find.text('Live chat support is coming soon in an upcoming update.'),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('tapping Save changes shows confirmation snackbar', (
-      tester,
-    ) async {
-      await tester.pumpWidget(createTestWidget(const SupportScreen()));
-      await tester.pumpAndSettle();
-
-      await tester.ensureVisible(find.text('Save changes'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Save changes'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Support preferences saved'), findsOneWidget);
+      expect(find.text('Campus Update Support'), findsOneWidget);
+      expect(find.text('divacacampusupdate@gmail.com'), findsOneWidget);
     });
   });
 }
