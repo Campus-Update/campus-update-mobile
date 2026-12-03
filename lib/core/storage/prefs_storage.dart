@@ -13,6 +13,18 @@ class PrefsStorage {
 
   static const _onboardingSeen = 'onboarding_seen';
   static const _feedScope = 'feed_scope';
+  static const _pushDeviceId = 'push_device_id';
+
+  /// The id the API gave this phone's push registration, kept so signing out
+  /// can remove it and the next account on the phone gets no stray alerts.
+  String? get pushDeviceId => _prefs.getString(_pushDeviceId);
+  Future<void> setPushDeviceId(String? id) async {
+    if (id == null) {
+      await _prefs.remove(_pushDeviceId);
+    } else {
+      await _prefs.setString(_pushDeviceId, id);
+    }
+  }
 
   bool get onboardingSeen => _prefs.getBool(_onboardingSeen) ?? false;
   Future<void> setOnboardingSeen(bool value) =>

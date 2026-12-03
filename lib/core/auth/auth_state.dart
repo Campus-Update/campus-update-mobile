@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/profile/data/profile_providers.dart';
 import '../../features/profile/data/profile_repository.dart';
+import '../notifications/push_service.dart';
 import '../storage/storage_providers.dart';
 
 /// Which auth zone the router should show.
@@ -49,6 +50,20 @@ class AuthNotifier extends Notifier<AuthStatus> {
   void signedOut() => state = AuthStatus.signedOut;
 
   Future<void> signOut() async {
+    // Before the tokens go: taking this phone off the account is an
+    // authenticated call.
+    await ref.read(pushServiceProvider).stop();
+    await ref.read(secureStorageProvider).clear();
+    await ref.read(userProfileProvider.notifier).signOut();
+    state = AuthStatus.signedOut;
+  }
+
+  /// The API refused to refresh the session. Like [signOut], but without the
+  /// server call to take this phone off the account: it runs inside the
+  /// failed refresh, so an authenticated call here would wait on that same
+  /// refresh and never finish. Deleting the push token still stops alerts.
+  Future<void> sessionExpired() async {
+    await ref.read(pushServiceProvider).stop(removeFromServer: false);
     await ref.read(secureStorageProvider).clear();
     await ref.read(userProfileProvider.notifier).signOut();
     state = AuthStatus.signedOut;
@@ -60,6 +75,7 @@ class AuthNotifier extends Notifier<AuthStatus> {
     try {
       await ref.read(profileRepositoryProvider).deleteAccount();
     } catch (_) {}
+    await ref.read(pushServiceProvider).stop(removeFromServer: false);
     await ref.read(secureStorageProvider).clear();
     await ref.read(userProfileProvider.notifier).deleteAccount();
     state = AuthStatus.signedOut;

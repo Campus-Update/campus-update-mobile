@@ -16,7 +16,6 @@ import 'package:campus_update/features/profile/presentation/screens/preferences_
 import 'package:campus_update/features/profile/presentation/screens/profile_screen.dart';
 import 'package:campus_update/features/profile/presentation/screens/settings_screen.dart';
 import 'package:campus_update/features/profile/presentation/screens/support_screen.dart';
-import 'package:campus_update/features/profile/presentation/widgets/logout_confirmation_dialog.dart';
 import 'package:campus_update/shared/widgets/app_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -334,48 +333,22 @@ void main() {
     });
   });
 
-  group('SettingsScreen and LogoutConfirmationDialog', () {
-    testWidgets('renders settings options and active session', (tester) async {
+  group('SettingsScreen', () {
+    testWidgets('renders settings, with unsupported options hidden', (
+      tester,
+    ) async {
       await tester.pumpWidget(createTestWidget(const SettingsScreen()));
       await tester.pumpAndSettle();
 
       expect(find.text('Settings'), findsOneWidget);
       expect(find.text('Authentication & Login'), findsOneWidget);
       expect(find.text('Push Notification'), findsOneWidget);
-      expect(find.text('Two-Factor Authentication'), findsOneWidget);
-      expect(find.text('Pass-key'), findsOneWidget);
       expect(find.text('Change Password'), findsOneWidget);
-      expect(find.text('Active Sessions'), findsOneWidget);
-      expect(find.text('iPhone 13'), findsOneWidget);
-      expect(find.text('This Device  •  Lagos, Nigeria'), findsOneWidget);
-      expect(find.text('Logout from all devices'), findsOneWidget);
-    });
-
-    testWidgets('tapping Logout from all devices opens confirmation dialog', (
-      tester,
-    ) async {
-      await tester.pumpWidget(createTestWidget(const SettingsScreen()));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.text('Logout from all devices'));
-      await tester.pumpAndSettle();
-
-      // Dialog is open
-      expect(find.byType(LogoutConfirmationDialog), findsOneWidget);
-      expect(find.text('Are you sure?'), findsOneWidget);
-      expect(
-        find.text(
-          'You will be logged out of all active sessions on other devices. This action cannot be undone.',
-        ),
-        findsOneWidget,
-      );
-      expect(find.text('Cancel'), findsOneWidget);
-      expect(find.text('Confirm Logout'), findsOneWidget);
-
-      // Tap Cancel dismisses the dialog
-      await tester.tap(find.text('Cancel'));
-      await tester.pumpAndSettle();
-      expect(find.byType(LogoutConfirmationDialog), findsNothing);
+      // Hidden until the API supports them.
+      expect(find.text('Two-Factor Authentication'), findsNothing);
+      expect(find.text('Pass-key'), findsNothing);
+      expect(find.text('Active Sessions'), findsNothing);
+      expect(find.text('Logout from all devices'), findsNothing);
     });
   });
 

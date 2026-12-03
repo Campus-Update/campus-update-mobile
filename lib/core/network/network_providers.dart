@@ -14,6 +14,6 @@ final bareDioProvider = Provider<Dio>((ref) => DioClient.bare());
 final dioProvider = Provider<Dio>(
   (ref) => DioClient.create(
     storage: ref.watch(secureStorageProvider),
-    onSessionExpired: () => ref.read(authProvider.notifier).signOut(),
+    onSessionExpired: () => ref.read(authProvider.notifier).sessionExpired(),
   ),
 );
