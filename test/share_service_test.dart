@@ -203,9 +203,10 @@ void main() {
       tester,
     ) async {
       final recorder = _RecordingShareService();
+      // Not repo.getNews(): it waits on a timer, which never fires in a
+      // widget test before the first pump.
       final repo = MockNewsRepository();
-      final news = await repo.getNews();
-      final firstId = news.first.id;
+      const firstId = 'news-1';
 
       final container = ProviderContainer(
         overrides: [
@@ -231,7 +232,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(recorder.sharedNews?.id, firstId);
-      expect(recorder.sharedNews?.title, news.first.title);
+      expect(recorder.sharedNews?.title, startsWith('New Library Wing'));
     });
 
     testWidgets(
