@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../shared/utils/date_format.dart';
+import '../../../../shared/utils/share_service.dart';
 import '../../../../shared/widgets/widgets.dart';
 import '../../data/news_repository.dart';
 import '../../domain/news_item.dart';
@@ -57,12 +58,9 @@ class NewsDetailScreen extends ConsumerWidget {
                 onSave: () => ref
                     .read(newsListProvider.notifier)
                     .toggleBookmark(article.id),
-                onShare: () => ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Sharing link copied to clipboard'),
-                    duration: Duration(seconds: 2),
-                  ),
-                ),
+                onShare: (shareContext) => ref
+                    .read(shareServiceProvider)
+                    .shareNews(shareContext, article),
               ),
           ],
         ),
@@ -204,7 +202,7 @@ class _Actions extends StatelessWidget {
 
   final bool isBookmarked;
   final VoidCallback onSave;
-  final VoidCallback onShare;
+  final ValueChanged<BuildContext> onShare;
 
   @override
   Widget build(BuildContext context) {
@@ -236,11 +234,13 @@ class _Actions extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: AppButton(
-              label: 'Share',
-              variant: AppButtonVariant.secondary,
-              trailingIcon: Icons.send_outlined,
-              onPressed: onShare,
+            child: Builder(
+              builder: (shareContext) => AppButton(
+                label: 'Share',
+                variant: AppButtonVariant.secondary,
+                trailingIcon: Icons.send_outlined,
+                onPressed: () => onShare(shareContext),
+              ),
             ),
           ),
         ],
