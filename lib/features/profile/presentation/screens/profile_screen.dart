@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
 
 import '../../../../app/router.dart';
 import '../../../../app/theme/app_colors.dart';
@@ -13,6 +12,7 @@ import '../widgets/dashed_card.dart';
 import '../widgets/delete_account_dialog.dart';
 import '../widgets/profile_avatar.dart';
 import '../widgets/profile_menu_card.dart';
+import '../widgets/profile_photo_picker.dart';
 import '../widgets/profile_screen_header.dart';
 
 /// The root Profile tab screen showing the user's dashed summary card
@@ -22,6 +22,7 @@ class ProfileScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(profileRefreshProvider);
     final profile = ref.watch(userProfileProvider);
     final user = profile ?? const UserProfile();
     final displayName = user.fullName;
@@ -56,25 +57,11 @@ class ProfileScreen extends ConsumerWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           GestureDetector(
-                            onTap: () async {
-                              try {
-                                final picker = ImagePicker();
-                                final image = await picker.pickImage(
-                                  source: ImageSource.gallery,
-                                  maxWidth: 1024,
-                                  maxHeight: 1024,
-                                  imageQuality: 85,
-                                );
-                                if (image != null) {
-                                  await ref
-                                      .read(userProfileProvider.notifier)
-                                      .updateProfile(avatarPath: image.path);
-                                }
-                              } catch (_) {}
-                            },
+                            onTap: () =>
+                                pickAndUploadProfilePhoto(context, ref),
                             child: ProfileAvatar(
                               radius: 42,
-                              imagePath: profile?.avatarPath,
+                              imagePath: profile?.photo,
                               name: displayName,
                               initials: user.initials,
                             ),
@@ -244,7 +231,10 @@ class ProfileScreen extends ConsumerWidget {
       } catch (e) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Could not delete account: $e')),
+            SnackBar(
+              content: Text(deleteAccountErrorMessage(e)),
+              duration: const Duration(seconds: 6),
+            ),
           );
         }
       }

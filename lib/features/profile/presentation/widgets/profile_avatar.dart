@@ -69,6 +69,9 @@ class ProfileAvatar extends StatelessWidget {
           ? AppColors.neutral200
           : AppColors.indigoSurface,
       backgroundImage: imageProvider,
+      // An expired photo link fails quietly; the next profile fetch brings a
+      // fresh one.
+      onBackgroundImageError: imageProvider == null ? null : (_, _) {},
       child: imageProvider == null
           ? (_resolvedInitials.isNotEmpty
                 ? Text(

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/profile/data/profile_providers.dart';
 import '../../features/profile/data/profile_repository.dart';
+import '../network/api_exception.dart';
 import '../notifications/push_service.dart';
 import '../storage/storage_providers.dart';
 
@@ -71,10 +72,12 @@ class AuthNotifier extends Notifier<AuthStatus> {
 
   /// Permanently deletes the account on the server, wipes local credentials
   /// and cached user profile data, and transitions back to [AuthStatus.signedOut].
+  ///
+  /// Throws [ApiException] when the server did not delete the account. The
+  /// user then stays signed in, so the app never claims a deletion that did
+  /// not happen.
   Future<void> deleteAccount() async {
-    try {
-      await ref.read(profileRepositoryProvider).deleteAccount();
-    } catch (_) {}
+    await ref.read(profileRepositoryProvider).deleteAccount();
     await ref.read(pushServiceProvider).stop(removeFromServer: false);
     await ref.read(secureStorageProvider).clear();
     await ref.read(userProfileProvider.notifier).deleteAccount();
