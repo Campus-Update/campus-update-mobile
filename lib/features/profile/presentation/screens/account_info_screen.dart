@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
 
 import '../../../../app/router.dart';
 import '../../../../app/theme/app_colors.dart';
@@ -10,6 +9,7 @@ import '../../../../shared/widgets/section_header.dart';
 import '../../data/profile_providers.dart';
 import '../../domain/user_profile.dart';
 import '../widgets/profile_avatar.dart';
+import '../widgets/profile_photo_picker.dart';
 import '../widgets/profile_screen_header.dart';
 
 /// Screen displaying the user's detailed account and academic information.
@@ -18,6 +18,7 @@ class AccountInformationScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(profileRefreshProvider);
     final profile = ref.watch(userProfileProvider);
     final user = profile ?? const UserProfile();
 
@@ -50,34 +51,12 @@ class AccountInformationScreen extends ConsumerWidget {
                     Center(
                       child: ProfileAvatar(
                         radius: 46,
-                        imagePath: profile?.avatarPath,
+                        imagePath: profile?.photo,
                         name: '$firstName $lastName',
                         initials: user.initials,
                         showEditBadge: true,
-                        onEditPhoto: () async {
-                          try {
-                            final picker = ImagePicker();
-                            final image = await picker.pickImage(
-                              source: ImageSource.gallery,
-                              maxWidth: 1024,
-                              maxHeight: 1024,
-                              imageQuality: 85,
-                            );
-                            if (image != null) {
-                              await ref
-                                  .read(userProfileProvider.notifier)
-                                  .updateProfile(avatarPath: image.path);
-                            }
-                          } catch (e) {
-                            if (context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text('Could not pick image: $e'),
-                                ),
-                              );
-                            }
-                          }
-                        },
+                        onEditPhoto: () =>
+                            pickAndUploadProfilePhoto(context, ref),
                       ),
                     ),
                     const SizedBox(height: 24),

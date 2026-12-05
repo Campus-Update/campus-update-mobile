@@ -90,6 +90,9 @@ class _FakeProfileRepo implements ProfileRepository {
 
   @override
   Future<void> deleteAccount() async {}
+
+  @override
+  Future<UserProfile> uploadPhoto(String path) async => const UserProfile();
 }
 
 Future<ProviderContainer> boot(

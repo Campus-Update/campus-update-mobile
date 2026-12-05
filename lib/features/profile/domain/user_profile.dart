@@ -20,6 +20,7 @@ class UserProfile {
     this.programmeName,
     this.academicLevelName,
     this.avatarPath,
+    this.profileImageUrl,
     this.newsEnabled,
     this.announcementsEnabled,
     this.eventsEnabled,
@@ -45,6 +46,15 @@ class UserProfile {
   final String? programmeName;
   final String? academicLevelName;
   final String? avatarPath;
+
+  /// The photo on the server: a signed link that stops working after about
+  /// 15 minutes, so it is never stored on the phone. It comes back with every
+  /// profile the API returns, and the profile screens fetch a fresh one.
+  final String? profileImageUrl;
+
+  /// What the avatar shows: the server's photo, else one picked on this phone
+  /// by an older build that kept photos locally.
+  String? get photo => profileImageUrl ?? avatarPath;
 
   // The feed settings `PUT /auth/academic-settings` takes alongside the
   // academic IDs. That endpoint replaces the whole set at once, so the app
@@ -129,6 +139,8 @@ class UserProfile {
     String? academicLevelName,
     String? avatarPath,
     bool clearAvatar = false,
+    String? profileImageUrl,
+    bool clearProfileImage = false,
     bool? newsEnabled,
     bool? announcementsEnabled,
     bool? eventsEnabled,
@@ -155,6 +167,9 @@ class UserProfile {
       programmeName: programmeName ?? this.programmeName,
       academicLevelName: academicLevelName ?? this.academicLevelName,
       avatarPath: clearAvatar ? null : (avatarPath ?? this.avatarPath),
+      profileImageUrl: clearProfileImage
+          ? null
+          : (profileImageUrl ?? this.profileImageUrl),
       newsEnabled: newsEnabled ?? this.newsEnabled,
       announcementsEnabled: announcementsEnabled ?? this.announcementsEnabled,
       eventsEnabled: eventsEnabled ?? this.eventsEnabled,
@@ -241,6 +256,7 @@ class UserProfile {
       programmeName: json['programmeName'] as String?,
       academicLevelName: json['academicLevelName'] as String?,
       avatarPath: json['avatarPath'] as String?,
+      profileImageUrl: json['profileImageUrl'] as String?,
       newsEnabled: json['newsEnabled'] as bool?,
       announcementsEnabled: json['announcementsEnabled'] as bool?,
       eventsEnabled: json['eventsEnabled'] as bool?,
@@ -252,8 +268,12 @@ class UserProfile {
 
   /// This profile updated with [server]'s answer. A field the answer leaves
   /// out keeps its value here rather than being cleared, and so does what
-  /// only this phone knows: the names looked up for the IDs and the photo.
+  /// only this phone knows: the names looked up for the IDs and the photo
+  /// picked by an older build. The server's photo link is the exception:
+  /// every answer carries it, so a missing one means the photo was removed.
   UserProfile mergedWith(UserProfile server) => copyWith(
+    profileImageUrl: server.profileImageUrl,
+    clearProfileImage: server.profileImageUrl == null,
     id: server.id,
     email: server.email,
     firstName: server.firstName,
