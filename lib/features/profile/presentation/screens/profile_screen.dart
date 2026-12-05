@@ -244,7 +244,10 @@ class ProfileScreen extends ConsumerWidget {
       } catch (e) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Could not delete account: $e')),
+            SnackBar(
+              content: Text(deleteAccountErrorMessage(e)),
+              duration: const Duration(seconds: 6),
+            ),
           );
         }
       }

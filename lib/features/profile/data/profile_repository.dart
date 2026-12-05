@@ -74,15 +74,16 @@ class ProfileRepository {
     }
   }
 
-  /// `DELETE /api/v1/auth/profile`: permanently deletes the user's account and data.
+  /// `DELETE /auth/account`: permanently deletes the account and its data.
+  ///
+  /// Throws [ApiException] whenever the server did not delete it, so the app
+  /// never signs out as if it had: 403 for admin accounts, 409 for accounts
+  /// that have published posts.
   Future<void> deleteAccount() async {
     try {
-      await _dio.delete<void>('/api/v1/auth/profile');
+      await _dio.delete<void>('/api/v1/auth/account');
     } on DioException catch (e) {
-      final statusCode = e.response?.statusCode;
-      if (statusCode != 404 && statusCode != 405 && statusCode != 501) {
-        throw ApiException.from(e);
-      }
+      throw ApiException.from(e);
     }
   }
 }
