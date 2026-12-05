@@ -24,9 +24,11 @@ abstract final class Env {
   static const _stagingUrl =
       'https://campus-update-api-staging-182508374043.us-east1.run.app';
 
-  /// The production API. The backend team says this is an old build; don't
-  /// point at it until they say production is current.
-  static const _prodUrl = 'https://campus-update-api.vercel.app';
+  /// The production API on Google Cloud Run, live since 4 Dec 2026. Its
+  /// database was reset then and holds no schools or posts yet, so the store
+  /// build stays on staging until the backend team has set production up.
+  static const _prodUrl =
+      'https://campus-update-api-production-182508374043.us-east1.run.app';
 
   static const Flavor flavor = bool.hasEnvironment('FLAVOR')
       ? _flavorFromDefine
