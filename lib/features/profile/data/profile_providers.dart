@@ -159,6 +159,29 @@ class UserProfileNotifier extends Notifier<UserProfile?> {
     await setProfile(wanted.mergedWith(saved));
   }
 
+  /// Uploads [path] as the profile photo and shows the server's copy.
+  ///
+  /// Throws [ApiException] when the upload fails, leaving the photo as it was.
+  Future<void> uploadPhoto(String path) async {
+    final saved = await ref.read(profileRepositoryProvider).uploadPhoto(path);
+    final current = state ?? const UserProfile();
+    // The server's photo replaces one an older build kept on the phone.
+    await setProfile(current.mergedWith(saved).copyWith(clearAvatar: true));
+  }
+
+  /// Reads the profile from the API again. The photo link the API gives out
+  /// expires after about 15 minutes, so the profile screens call this each
+  /// time they open. Failures are ignored: the screen shows what it has.
+  Future<void> refreshFromServer() async {
+    final current = state;
+    if (current == null) return;
+    try {
+      final server = await ref.read(profileRepositoryProvider).fetch();
+      if (state?.email != current.email) return; // signed out meanwhile
+      await setProfile(current.mergedWith(server));
+    } catch (_) {}
+  }
+
   Future<void> signIn({
     required String email,
     String? firstName,
@@ -223,6 +246,11 @@ class UserProfileNotifier extends Notifier<UserProfile?> {
 /// Feature flag controlling whether the Delete Account entry points are shown.
 /// Enabled by default for App Store Guideline 5.1.1(v) compliance.
 final deleteAccountEnabledProvider = Provider<bool>((ref) => true);
+
+/// Watched by the profile screens so each visit fetches a fresh photo link.
+final profileRefreshProvider = FutureProvider.autoDispose<void>(
+  (ref) => ref.read(userProfileProvider.notifier).refreshFromServer(),
+);
 
 final userProfileProvider = NotifierProvider<UserProfileNotifier, UserProfile?>(
   UserProfileNotifier.new,

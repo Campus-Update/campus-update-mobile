@@ -74,17 +74,49 @@ class ProfileRepository {
     }
   }
 
-  /// `DELETE /api/v1/auth/profile`: permanently deletes the user's account and data.
-  Future<void> deleteAccount() async {
+  /// `POST /auth/profile/photo`: replaces the profile photo. The API takes
+  /// JPEG, PNG or WebP up to 5 MB, shrinks it to 512 px and answers with the
+  /// profile, whose `profileImageUrl` points at the new photo.
+  Future<UserProfile> uploadPhoto(String path) async {
     try {
-      await _dio.delete<void>('/api/v1/auth/profile');
+      final res = await _dio.post<Map<String, dynamic>>(
+        '/api/v1/auth/profile/photo',
+        data: FormData.fromMap({
+          'file': await MultipartFile.fromFile(
+            path,
+            contentType: DioMediaType.parse(photoContentType(path)),
+          ),
+        }),
+      );
+      return UserProfile.fromJson(res.data ?? const {});
     } on DioException catch (e) {
-      final statusCode = e.response?.statusCode;
-      if (statusCode != 404 && statusCode != 405 && statusCode != 501) {
-        throw ApiException.from(e);
-      }
+      throw ApiException.from(e);
     }
   }
+
+  /// `DELETE /auth/account`: permanently deletes the account and its data.
+  ///
+  /// Throws [ApiException] whenever the server did not delete it, so the app
+  /// never signs out as if it had: 403 for admin accounts, 409 for accounts
+  /// that have published posts.
+  Future<void> deleteAccount() async {
+    try {
+      await _dio.delete<void>('/api/v1/auth/account');
+    } on DioException catch (e) {
+      throw ApiException.from(e);
+    }
+  }
+}
+
+/// The type the API checks the photo's bytes against. The picker hands back
+/// JPEG on iOS and the original format on Android.
+String photoContentType(String path) {
+  final ext = path.split('.').last.toLowerCase();
+  return switch (ext) {
+    'png' => 'image/png',
+    'webp' => 'image/webp',
+    _ => 'image/jpeg',
+  };
 }
 
 final profileRepositoryProvider = Provider<ProfileRepository>(

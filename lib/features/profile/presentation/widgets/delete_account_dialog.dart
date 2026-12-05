@@ -1,7 +1,26 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../core/links/website_links.dart';
+import '../../../../core/network/api_exception.dart';
 import '../../../../shared/widgets/app_button.dart';
+
+/// What to tell the user when the server would not delete their account.
+///
+/// The API refuses accounts it cannot delete on its own: admins (403) and
+/// anyone who has published posts (409). Those need a person, so the message
+/// points at the support email the website's delete page also gives.
+String deleteAccountErrorMessage(Object error) {
+  if (error is ApiException) {
+    if (error.isForbidden || error.isConflict) {
+      return 'This account can\'t be deleted from the app. Email '
+          '${WebsiteLinks.supportEmail} from your account\'s email address '
+          'and we\'ll delete it for you.';
+    }
+    if (error.isNetworkError) return error.message;
+  }
+  return 'Your account was not deleted. Please try again.';
+}
 
 /// Modal dialog confirming permanent deletion of the user's account and data.
 class DeleteAccountDialog extends StatelessWidget {
