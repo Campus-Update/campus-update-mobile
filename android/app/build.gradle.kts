@@ -45,6 +45,25 @@ android {
         versionName = flutter.versionName
     }
 
+    // Two apps from one codebase. staging is the team's test app (TestFlight /
+    // Play internal testing), installed side by side with the store app;
+    // prod is the store app and keeps the original package name. Build with
+    // --flavor staging or --flavor prod; with no flavor, pubspec.yaml's
+    // default-flavor (staging) is used, so a plain `flutter run` can never
+    // produce a store build by accident.
+    flavorDimensions += "env"
+    productFlavors {
+        create("staging") {
+            dimension = "env"
+            applicationIdSuffix = ".staging"
+            resValue("string", "app_name", "Campus STG")
+        }
+        create("prod") {
+            dimension = "env"
+            resValue("string", "app_name", "Campus Update")
+        }
+    }
+
     signingConfigs {
         if (hasUploadKey) {
             create("upload") {

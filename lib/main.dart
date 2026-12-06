@@ -5,9 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/app.dart';
+import 'core/env/env.dart';
 import 'core/notifications/push_service.dart';
 import 'core/storage/storage_providers.dart';
-import 'firebase_options.dart';
+import 'firebase_options_prod.dart' as prod;
+import 'firebase_options_staging.dart' as staging;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -28,7 +30,10 @@ Future<void> main() async {
   // start, the app runs as before, just without alerts.
   try {
     await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
+      // Each app (staging / store) is its own Firebase app.
+      options: Env.isProd
+          ? prod.DefaultFirebaseOptions.currentPlatform
+          : staging.DefaultFirebaseOptions.currentPlatform,
     );
     PushService.firebaseReady = true;
   } catch (e) {
