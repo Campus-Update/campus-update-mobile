@@ -1,7 +1,8 @@
-# Icons for the staging app ("Campus Update STG"): the store icon with an
-# orange STG badge. The store app keeps the icons generated from pubspec.yaml.
-# Regenerate after changing the source images:
-#   dart run flutter_launcher_icons -f flutter_launcher_icons-staging.yaml
+# Icons for the staging app ("Campus STG"): the store icon with a STAGING band
+# and the version on a corner ribbon. The store app keeps the icons generated
+# from pubspec.yaml. Regenerate after changing the store icon or the version:
+#   swift tool/stg_icon.swift
+#   fvm dart run flutter_launcher_icons -f flutter_launcher_icons-staging.yaml
 flutter_launcher_icons:
   android: true
   ios: true
