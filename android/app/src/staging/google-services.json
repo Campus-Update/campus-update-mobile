@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "396226749878",
+    "project_id": "campus-update-3a2cd",
+    "storage_bucket": "campus-update-3a2cd.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:396226749878:android:0e1a8d3efa5c9d19abcd17",
+        "android_client_info": {
+          "package_name": "com.divacatech.campus_update"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDHy05e1pvLKA0Vvz4mw6e8lOxX9ZnOHy8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:396226749878:android:e8f378f0714b8925abcd17",
+        "android_client_info": {
+          "package_name": "com.divacatech.campus_update.staging"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDHy05e1pvLKA0Vvz4mw6e8lOxX9ZnOHy8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

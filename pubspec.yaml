@@ -92,6 +92,9 @@ flutter_launcher_icons:
   remove_alpha_ios: true
 
 flutter:
+  # Builds and runs without --flavor use the staging app, so a store build
+  # always has to ask for `--flavor prod` explicitly.
+  default-flavor: staging
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
