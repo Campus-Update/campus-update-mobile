@@ -8,7 +8,7 @@ enum Flavor { dev, staging, prod }
 abstract final class Env {
   // ---------------------------------------------------------------------------
   // Change this one line to switch environment.
-  static const Flavor _active = Flavor.dev;
+  static const Flavor _active = Flavor.prod;
   // ---------------------------------------------------------------------------
 
   /// The API to develop against. The backend team's staging deployment is the
@@ -24,9 +24,8 @@ abstract final class Env {
   static const _stagingUrl =
       'https://campus-update-api-staging-182508374043.us-east1.run.app';
 
-  /// The production API on Google Cloud Run, live since 4 Dec 2026. Its
-  /// database was reset then and holds no schools or posts yet, so the store
-  /// build stays on staging until the backend team has set production up.
+  /// The production API on Google Cloud Run, live since 4 Dec 2026. The
+  /// store app has used it since 17 Dec 2026.
   static const _prodUrl =
       'https://campus-update-api-production-182508374043.us-east1.run.app';
 
