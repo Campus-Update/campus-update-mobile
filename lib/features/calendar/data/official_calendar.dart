@@ -40,7 +40,12 @@ class OfficialCalendar {
 
   /// A PNG, JPEG or WebP. Uploaded ones are signed links that stop working
   /// after 15 minutes, so the calendar is fetched again before it is opened.
+  /// Empty when the school published the calendar without a picture, which
+  /// the API allows since 16 Dec 2026.
   final String imageUrl;
+
+  /// Whether there is a picture to open.
+  bool get hasImage => imageUrl.isNotEmpty;
 }
 
 /// The signed-in user's school calendar, or null when the school has not

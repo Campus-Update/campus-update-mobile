@@ -64,6 +64,26 @@ void main() {
     expect(find.text('Academic Calendar · 2025/2026'), findsOneWidget);
   });
 
+  testWidgets('a calendar published without a picture does not open', (
+    t,
+  ) async {
+    await pumpCard(
+      t,
+      const OfficialCalendar(
+        title: 'Academic Calendar',
+        academicSession: '2025/2026',
+        imageUrl: '',
+      ),
+    );
+    expect(find.text('Academic Calendar'), findsOneWidget);
+    expect(find.text('2025/2026 · No picture yet'), findsOneWidget);
+    expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
+
+    await t.tap(find.byType(OfficialCalendarCard));
+    await t.pumpAndSettle();
+    expect(find.text("Couldn't load the calendar."), findsNothing);
+  });
+
   group('the session is named once', () {
     OfficialCalendar calendar(String title, String session) =>
         OfficialCalendar(title: title, academicSession: session, imageUrl: '');
