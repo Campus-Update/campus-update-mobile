@@ -15,13 +15,9 @@ import 'package:flutter/services.dart' show appFlavor;
 enum Flavor { staging, prod }
 
 abstract final class Env {
-  /// Whether the prod app talks to the production API.
-  ///
-  /// False for now: the production database holds no schools or posts yet, so
-  /// the store app stays on staging until the backend team has set production
-  /// up and copied the staging data across. Flip this to true then, and ship
-  /// it as a store build (and a Shorebird patch).
-  static const bool _prodApiReady = false;
+  /// Whether the prod app talks to the production API. True since 17 Dec
+  /// 2026, when production had its schools set up for onboarding.
+  static const bool _prodApiReady = true;
 
   /// The deployed staging API, on Google Cloud Run. Running the backend on
   /// your own machine instead needs a different host: `10.0.2.2` from the
