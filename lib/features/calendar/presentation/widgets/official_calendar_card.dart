@@ -17,7 +17,7 @@ class OfficialCalendarCard extends ConsumerWidget {
     try {
       // A fresh link: the one loaded with the screen may have expired.
       final calendar = await ref.refresh(officialCalendarProvider.future);
-      if (calendar == null) return;
+      if (calendar == null || !calendar.hasImage) return;
       navigator.push(
         MaterialPageRoute<void>(
           fullscreenDialog: true,
@@ -34,13 +34,16 @@ class OfficialCalendarCard extends ConsumerWidget {
     final state = ref.watch(officialCalendarProvider);
     final calendar = state.value;
     final published = calendar != null;
+    final viewable = published && calendar.hasImage;
 
     final subtitle = state.isLoading
         ? 'Loading…'
         : state.hasError
         ? "Couldn't load it. Tap to try again."
-        : published
+        : viewable
         ? [?calendar.sessionNotInTitle, 'Tap to view'].join(' · ')
+        : published
+        ? [?calendar.sessionNotInTitle, 'No picture yet'].join(' · ')
         : 'Your school has not published it yet.';
 
     return Material(
@@ -48,7 +51,7 @@ class OfficialCalendarCard extends ConsumerWidget {
       borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: published || state.hasError ? () => _open(context, ref) : null,
+        onTap: viewable || state.hasError ? () => _open(context, ref) : null,
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Row(
@@ -84,7 +87,7 @@ class OfficialCalendarCard extends ConsumerWidget {
                   ],
                 ),
               ),
-              if (published)
+              if (viewable)
                 const Icon(
                   Icons.chevron_right_rounded,
                   color: AppColors.graphite,
