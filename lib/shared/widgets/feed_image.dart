@@ -18,7 +18,7 @@ class FeedImage extends ConsumerWidget {
     this.url, {
     super.key,
     this.fit = BoxFit.cover,
-    this.fallbackIcon = Icons.image_outlined,
+    this.fallbackIcon = Icons.crop_original_outlined,
     this.iconSize = 24,
     this.fallback,
   });
