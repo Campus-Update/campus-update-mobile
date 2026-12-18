@@ -8,6 +8,7 @@ import '../../../../shared/utils/date_format.dart';
 import '../../../../shared/widgets/widgets.dart';
 import '../../data/announcement_providers.dart';
 import '../../../../shared/widgets/feed_image.dart';
+import '../../../../shared/widgets/image_viewer.dart';
 
 /// One announcement, opened from an Active Alerts card.
 ///
@@ -123,7 +124,10 @@ class _Body extends StatelessWidget {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 clipBehavior: Clip.antiAlias,
-                child: FeedImage(imageUrl),
+                child: GestureDetector(
+                  onTap: () => openImageViewer(context, imageUrl),
+                  child: FeedImage(imageUrl),
+                ),
               ),
             ),
             const SizedBox(height: 20),
