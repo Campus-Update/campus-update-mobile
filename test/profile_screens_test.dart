@@ -17,6 +17,7 @@ import 'package:campus_update/features/profile/presentation/screens/profile_scre
 import 'package:campus_update/features/profile/presentation/screens/settings_screen.dart';
 import 'package:campus_update/features/profile/presentation/screens/support_screen.dart';
 import 'package:campus_update/shared/widgets/app_button.dart';
+import 'package:campus_update/shared/widgets/app_select.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -126,6 +127,20 @@ void main() {
       expect(find.text('Saved articles'), findsOneWidget);
       expect(find.text('Support'), findsOneWidget);
       expect(find.text('Sign out'), findsOneWidget);
+    });
+
+    testWidgets('the camera badge asks for camera or library', (tester) async {
+      await tester.pumpWidget(
+        createTestWidget(const ProfileScreen(), await signedIn()),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.photo_camera_outlined));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Profile photo'), findsOneWidget);
+      expect(find.text('Take photo'), findsOneWidget);
+      expect(find.text('Choose from library'), findsOneWidget);
     });
 
     testWidgets('displays customized user profile when available', (
@@ -252,6 +267,24 @@ void main() {
       expect(profile?.firstName, 'Jeremiah');
       expect(profile?.lastName, 'Alalade');
       expect(profile?.fullName, 'Jeremiah Alalade');
+    });
+  });
+
+  group('EditProfileScreen academic lock', () {
+    testWidgets('faculty to level are locked; only the name can change', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        createTestWidget(const EditProfileScreen(), await signedIn()),
+      );
+      await tester.pumpAndSettle();
+
+      final selects = tester.widgetList<AppSelect<dynamic>>(
+        find.byWidgetPredicate((w) => w is AppSelect),
+      );
+      expect(selects, hasLength(4));
+      expect(selects.every((s) => s.onChanged == null), isTrue);
+      expect(find.textContaining("can't be changed here"), findsOneWidget);
     });
   });
 

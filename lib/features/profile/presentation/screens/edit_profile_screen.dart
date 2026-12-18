@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_form_panel.dart';
@@ -12,7 +13,8 @@ import '../../../auth/domain/institution.dart';
 import '../../data/profile_providers.dart';
 import '../widgets/profile_screen_header.dart';
 
-/// Screen allowing the user to edit their profile details and academic settings.
+/// Screen for editing the user's name. Faculty, department, programme and
+/// level are shown for reference but locked: students can't change them.
 class EditProfileScreen extends ConsumerStatefulWidget {
   const EditProfileScreen({super.key});
 
@@ -113,22 +115,13 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     final firstName = _firstName.text.trim();
     final lastName = _lastName.text.trim();
 
-    final institution = _school();
     final notifier = ref.read(userProfileProvider.notifier);
 
     // Signed in, the change goes to the API; signed out, there is only the
     // copy on this phone to update.
     if (ref.read(userProfileProvider) != null) {
       try {
-        await notifier.saveDetails(
-          firstName: firstName,
-          lastName: lastName,
-          institution: institution,
-          faculty: _selectedFaculty,
-          department: _selectedDepartment,
-          programme: _selectedProgramme,
-          level: _selectedLevel,
-        );
+        await notifier.saveName(firstName: firstName, lastName: lastName);
       } on ApiException catch (e) {
         if (mounted) {
           setState(() => _busy = false);
@@ -139,20 +132,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         return;
       }
     } else {
-      await notifier.updateProfile(
-        firstName: firstName,
-        lastName: lastName,
-        institutionId: institution?.id,
-        institutionName: institution?.name,
-        facultyId: _selectedFaculty?.id,
-        facultyName: _selectedFaculty?.name,
-        departmentId: _selectedDepartment?.id,
-        departmentName: _selectedDepartment?.name,
-        programmeId: _selectedProgramme?.id,
-        programmeName: _selectedProgramme?.name,
-        academicLevelId: _selectedLevel?.id,
-        academicLevelName: _selectedLevel?.name,
-      );
+      await notifier.updateProfile(firstName: firstName, lastName: lastName);
     }
 
     ref.read(pendingProfileProvider.notifier).complete();
@@ -220,12 +200,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                           value: _selectedFaculty,
                           options: faculties,
                           labelOf: (f) => f.name,
-                          onChanged: (v) => setState(() {
-                            _selectedFaculty = v;
-                            _selectedDepartment = null;
-                            _selectedProgramme = null;
-                            _selectedLevel = null;
-                          }),
+                          onChanged: null,
                         ),
                         AppSelect<Department>(
                           label: 'Department',
@@ -233,11 +208,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                           value: _selectedDepartment,
                           options: departments,
                           labelOf: (d) => d.name,
-                          onChanged: (v) => setState(() {
-                            _selectedDepartment = v;
-                            _selectedProgramme = null;
-                            _selectedLevel = null;
-                          }),
+                          onChanged: null,
                         ),
                         AppSelect<Programme>(
                           label: 'Programme',
@@ -245,10 +216,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                           value: _selectedProgramme,
                           options: programmes,
                           labelOf: (p) => p.name,
-                          onChanged: (v) => setState(() {
-                            _selectedProgramme = v;
-                            _selectedLevel = null;
-                          }),
+                          onChanged: null,
                         ),
                         AppSelect<AcademicLevel>(
                           label: 'Level',
@@ -256,11 +224,18 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                           value: _selectedLevel,
                           options: levels,
                           labelOf: (l) => l.name,
-                          onChanged: (v) => setState(() {
-                            _selectedLevel = v;
-                          }),
+                          onChanged: null,
                         ),
                       ],
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Your faculty, department, programme and level '
+                      "can't be changed here. Contact your school if "
+                      'they are wrong.',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: AppColors.textMuted,
+                      ),
                     ),
                     const SizedBox(height: 24),
                     AppButton(
