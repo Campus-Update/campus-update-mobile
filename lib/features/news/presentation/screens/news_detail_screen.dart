@@ -8,6 +8,8 @@ import '../../../../shared/utils/share_service.dart';
 import '../../../../shared/widgets/widgets.dart';
 import '../../data/news_repository.dart';
 import '../../domain/news_item.dart';
+import '../../../../shared/widgets/feed_image.dart';
+import '../../../../shared/widgets/image_viewer.dart';
 
 /// One article.
 ///
@@ -138,10 +140,9 @@ class _Article extends StatelessWidget {
               clipBehavior: Clip.antiAlias,
               child: imageUrl == null || imageUrl.isEmpty
                   ? null
-                  : Image.network(
-                      imageUrl,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                  : GestureDetector(
+                      onTap: () => openImageViewer(context, imageUrl),
+                      child: FeedImage(imageUrl),
                     ),
             ),
           ),

@@ -186,6 +186,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
             // Search results counter banner.
             if (_searchActive && _searchQuery.isNotEmpty)
               alertsAsync.when(
+                skipLoadingOnReload: true,
                 data: (items) => Padding(
                   padding: const EdgeInsets.only(
                     left: 20,
@@ -232,6 +233,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 color: AppColors.indigo,
                 onRefresh: _refresh,
                 child: alertsAsync.when(
+                  // A background reload for fresh image links keeps the list.
+                  skipLoadingOnReload: true,
                   data: (items) {
                     if (items.isEmpty) {
                       return ListView(

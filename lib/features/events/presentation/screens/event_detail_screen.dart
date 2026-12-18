@@ -8,6 +8,7 @@ import '../../../../shared/utils/share_service.dart';
 import '../../../../shared/widgets/widgets.dart';
 import '../../data/events_repository.dart';
 import '../event_action_handlers.dart';
+import '../../../../shared/widgets/image_viewer.dart';
 
 class EventDetailScreen extends ConsumerWidget {
   const EventDetailScreen({super.key, required this.id});
@@ -78,12 +79,19 @@ class EventDetailScreen extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.gutter,
               ),
-              child: EventImage(
-                imageUrl: event.imageUrl,
-                width: double.infinity,
-                height: 200,
-                borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-                iconSize: 56,
+              child: GestureDetector(
+                // Only a picture from the API opens full screen, not the
+                // placeholder.
+                onTap: event.imageUrl?.startsWith('http') == true
+                    ? () => openImageViewer(context, event.imageUrl!)
+                    : null,
+                child: EventImage(
+                  imageUrl: event.imageUrl,
+                  width: double.infinity,
+                  height: 200,
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+                  iconSize: 56,
+                ),
               ),
             ),
 

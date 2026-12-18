@@ -157,4 +157,16 @@ class EventsNotifier extends Notifier<AsyncValue<List<EventItem>>> {
     state = const AsyncValue.loading();
     await _load();
   }
+
+  /// Fetches the list again in the background, for fresh image links. The
+  /// list on screen stays until the new one arrives, and stays if the fetch
+  /// fails.
+  Future<void> reload() async {
+    try {
+      final events = await ref.read(eventsRepositoryProvider).getEvents();
+      state = AsyncValue.data(events);
+    } catch (_) {
+      // Keep what is shown.
+    }
+  }
 }
