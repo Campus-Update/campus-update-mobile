@@ -12,6 +12,7 @@ import '../../../../shared/widgets/widgets.dart';
 import '../../../news/data/news_repository.dart';
 import '../../../profile/data/profile_providers.dart';
 import '../../data/home_feed_providers.dart';
+import '../../../../shared/widgets/feed_image.dart';
 
 /// The central landing screen matching the UI design specification.
 class HomeScreen extends ConsumerWidget {
@@ -626,7 +627,7 @@ class _BreakingNewsCard extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             if (image != null)
-              Image.network(image, fit: BoxFit.cover, errorBuilder: _fallback)
+              FeedImage(image, fallback: _fallback(context, null, null))
             else
               _fallback(context, null, null),
             // Keeps the white headline readable over a photo.

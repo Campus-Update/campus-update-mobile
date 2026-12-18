@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme/app_colors.dart';
+import 'feed_image.dart';
 
 /// A row in a content list: thumbnail on the left, then a label, a title and a
 /// footer line.
@@ -72,11 +73,7 @@ class ContentCard extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           child: imageUrl == null || imageUrl!.isEmpty
               ? null
-              : Image.network(
-                  imageUrl!,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-                ),
+              : FeedImage(imageUrl!),
         ),
         const SizedBox(width: _thumbGap),
         Expanded(
