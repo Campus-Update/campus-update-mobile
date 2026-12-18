@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme/app_colors.dart';
+import 'feed_image.dart';
 
 /// Reusable image widget for events and calendar items with asset/network support and fallback placeholder.
 class EventImage extends StatelessWidget {
@@ -33,13 +34,7 @@ class EventImage extends StatelessWidget {
           errorBuilder: (_, __, ___) => _buildPlaceholder(),
         );
       } else {
-        content = Image.network(
-          url,
-          width: width,
-          height: height,
-          fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => _buildPlaceholder(),
-        );
+        content = FeedImage(url, fallback: _buildPlaceholder());
       }
     } else {
       content = _buildPlaceholder();
