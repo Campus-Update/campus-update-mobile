@@ -841,6 +841,8 @@ class _SectionFeed extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return items.when(
+      // A background reload for fresh image links keeps the list showing.
+      skipLoadingOnReload: true,
       // Card-shaped placeholders rather than a spinner, so the page already
       // has its layout while the feed loads.
       loading: () => const ContentListSkeleton(),
