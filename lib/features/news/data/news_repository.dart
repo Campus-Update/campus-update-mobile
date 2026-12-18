@@ -172,6 +172,24 @@ class NewsListNotifier extends Notifier<AsyncValue<List<NewsItem>>> {
     await _loadFirstPage();
   }
 
+  /// Fetches the first page again in the background, for fresh image links.
+  /// The list on screen stays until the new one arrives, and stays if the
+  /// fetch fails.
+  Future<void> reload() async {
+    final generation = ++_generation;
+    try {
+      final items = await ref
+          .read(newsRepositoryProvider)
+          .getNews(category: _category);
+      if (generation != _generation) return;
+      _page = 1;
+      _hasMore = items.length >= newsPageSize;
+      state = AsyncValue.data(items);
+    } catch (_) {
+      // Keep what is shown.
+    }
+  }
+
   /// Appends the next page. Does nothing while a page is already loading or
   /// once the last page is in. A failure stops paging rather than replacing
   /// the list with an error, so what is already on screen stays.
