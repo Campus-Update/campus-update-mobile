@@ -56,15 +56,14 @@ class ProfileScreen extends ConsumerWidget {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          GestureDetector(
-                            onTap: () =>
+                          ProfileAvatar(
+                            radius: 42,
+                            imagePath: profile?.photo,
+                            name: displayName,
+                            initials: user.initials,
+                            showEditBadge: true,
+                            onEditPhoto: () =>
                                 pickAndUploadProfilePhoto(context, ref),
-                            child: ProfileAvatar(
-                              radius: 42,
-                              imagePath: profile?.photo,
-                              name: displayName,
-                              initials: user.initials,
-                            ),
                           ),
                           const SizedBox(height: 12),
                           Text(
