@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:campus_update/core/storage/storage_providers.dart';
-import 'package:campus_update/features/auth/domain/institution.dart';
 import 'package:campus_update/features/profile/data/profile_providers.dart';
 import 'package:campus_update/features/profile/data/profile_repository.dart';
 import 'package:campus_update/features/profile/domain/user_profile.dart';
@@ -103,33 +102,16 @@ void main() {
     },
   );
 
-  test('Edit profile saves the name, then the academic choice', () async {
+  test('Edit profile sends only the name', () async {
     final (container, adapter) = await _setUp();
 
     await container
         .read(userProfileProvider.notifier)
-        .saveDetails(
-          firstName: 'Ada',
-          lastName: 'Obi',
-          institution: const Institution(
-            id: 'osun',
-            name: 'Osun',
-            slug: 'osun',
-          ),
-          faculty: const Faculty(id: 'f-sci', name: 'Faculty of Science'),
-        );
+        .saveName(firstName: 'Ada', lastName: 'Obi');
 
-    expect(adapter.requests.map((r) => r.path), [
-      '/api/v1/auth/profile',
-      '/api/v1/auth/academic-settings',
-    ]);
-    expect(adapter.requests.first.body['firstName'], 'Ada');
-    expect(adapter.requests.last.body['facultyId'], 'f-sci');
-    // A setting the user did not touch goes back as it was.
-    expect(adapter.requests.last.body['announcementsEnabled'], false);
-
+    expect(adapter.requests.map((r) => r.path), ['/api/v1/auth/profile']);
     final saved = container.read(userProfileProvider)!;
     expect(saved.fullName, 'Ada Obi');
-    expect(saved.facultyName, 'Faculty of Science');
+    expect(saved.facultyId, 'f-comp');
   });
 }
