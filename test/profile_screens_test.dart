@@ -128,6 +128,20 @@ void main() {
       expect(find.text('Sign out'), findsOneWidget);
     });
 
+    testWidgets('the camera badge asks for camera or library', (tester) async {
+      await tester.pumpWidget(
+        createTestWidget(const ProfileScreen(), await signedIn()),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.photo_camera_outlined));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Profile photo'), findsOneWidget);
+      expect(find.text('Take photo'), findsOneWidget);
+      expect(find.text('Choose from library'), findsOneWidget);
+    });
+
     testWidgets('displays customized user profile when available', (
       tester,
     ) async {

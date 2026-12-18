@@ -120,7 +120,7 @@ class ProfileAvatar extends StatelessWidget {
                 ],
               ),
               child: const Icon(
-                Icons.crop_original_outlined,
+                Icons.photo_camera_outlined,
                 size: 15,
                 color: Colors.white,
               ),
