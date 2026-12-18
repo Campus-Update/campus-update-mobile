@@ -88,6 +88,6 @@ void main() {
     );
     // Tests have no network: every image request fails.
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.image_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.crop_original_outlined), findsOneWidget);
   });
 }
