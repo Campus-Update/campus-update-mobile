@@ -8,5 +8,14 @@ void main() {
       expect(newsShareLink('n1'), '$shareSite${Routes.news}/n1');
       expect(eventShareLink('e1'), '$shareSite${Routes.events}/e1');
     });
+
+    test('only post paths count as shared posts', () {
+      expect(Routes.sharedPost('/news/n1'), '/news/n1');
+      expect(Routes.sharedPost('/events/e1'), '/events/e1');
+      expect(Routes.sharedPost(Routes.newsSearch), isNull);
+      expect(Routes.sharedPost(Routes.news), isNull);
+      expect(Routes.sharedPost(Routes.home), isNull);
+      expect(Routes.sharedPost('/home/news/n1'), isNull);
+    });
   });
 }
