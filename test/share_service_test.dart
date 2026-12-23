@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/mock_events_repository.dart';
@@ -154,6 +155,92 @@ void main() {
       expect(args['title'], 'Campus Subject');
       expect(args['originWidth'], greaterThan(0));
       expect(args['originHeight'], greaterThan(0));
+    });
+
+    testWidgets('a post with a picture shares the picture too', (tester) async {
+      final calls = <MethodCall>[];
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(shareChannel, (call) async {
+            calls.add(call);
+            return 'dev.fluttercommunity.plus/share/success';
+          });
+      final asked = <String>[];
+      final service = ShareService(
+        fetchImage: (url) async {
+          asked.add(url);
+          return XFile('/tmp/post.jpg', mimeType: 'image/jpeg');
+        },
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () => service.shareText(
+                  context: context,
+                  text: 'Hello Campus',
+                  imageUrl: 'https://cdn.test/post.jpg',
+                ),
+                child: const Text('Tap Share'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Tap Share'));
+      await tester.pumpAndSettle();
+
+      expect(asked, ['https://cdn.test/post.jpg']);
+      final args = Map<String, dynamic>.from(calls.single.arguments as Map);
+      expect(args['text'], 'Hello Campus');
+      expect(args['paths'], ['/tmp/post.jpg']);
+    });
+
+    testWidgets('a picture that cannot be fetched shares the text alone', (
+      tester,
+    ) async {
+      final calls = <MethodCall>[];
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(shareChannel, (call) async {
+            calls.add(call);
+            return 'dev.fluttercommunity.plus/share/success';
+          });
+      final service = ShareService(fetchImage: (_) async => null);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () => service.shareText(
+                  context: context,
+                  text: 'Hello Campus',
+                  imageUrl: 'https://cdn.test/expired.jpg',
+                ),
+                child: const Text('Tap Share'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Tap Share'));
+      await tester.pumpAndSettle();
+
+      final args = Map<String, dynamic>.from(calls.single.arguments as Map);
+      expect(args['text'], 'Hello Campus');
+      expect(args['paths'], isNull);
+    });
+
+    test('shared text ends with the link to the app', () {
+      const article = NewsItem(
+        id: 'n1',
+        title: 'Title',
+        category: 'Institution',
+        summary: 'Summary',
+        author: 'Institution',
+      );
+      expect(ShareService.formatNews(article), endsWith(shareLink));
     });
 
     testWidgets('falls back to clipboard when share channel throws', (

@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,12 +9,22 @@ import 'package:share_plus/share_plus.dart';
 import '../../features/events/domain/event_item.dart';
 import '../../features/news/domain/news_item.dart';
 
-/// Opens the platform share sheet for articles and events, falling back to
-/// copying the formatted text to the clipboard if sharing is unavailable.
+/// Where a shared post points people who don't have the app. Chat apps
+/// turn it into a link preview.
+const shareLink = 'https://campusupdate.divacatech.com';
+
+/// Opens the platform share sheet for articles and events, with the post's
+/// picture attached when it has one, falling back to copying the formatted
+/// text to the clipboard if sharing is unavailable.
 class ShareService {
-  const ShareService({SharePlus? sharePlus}) : _sharePlus = sharePlus;
+  const ShareService({
+    SharePlus? sharePlus,
+    Future<XFile?> Function(String url)? fetchImage,
+  }) : _sharePlus = sharePlus,
+       _fetchImage = fetchImage ?? downloadShareImage;
 
   final SharePlus? _sharePlus;
+  final Future<XFile?> Function(String url) _fetchImage;
 
   SharePlus get _client => _sharePlus ?? SharePlus.instance;
 
@@ -21,6 +34,7 @@ class ShareService {
       context: context,
       text: formatNews(article),
       subject: article.title.trim(),
+      imageUrl: article.imageUrl,
     );
   }
 
@@ -30,6 +44,7 @@ class ShareService {
       context: context,
       text: formatEvent(event),
       subject: event.title.trim(),
+      imageUrl: event.imageUrl,
     );
   }
 
@@ -44,7 +59,7 @@ class ShareService {
     if (author.isNotEmpty) {
       parts.add('Source: $author');
     }
-    parts.add('Shared via Campus Update');
+    parts.add('Shared via Campus Update\n$shareLink');
     return parts.join('\n\n');
   }
 
@@ -70,25 +85,31 @@ class ShareService {
     if (desc.isNotEmpty) {
       parts.add(_truncate(desc, 250));
     }
-    parts.add('Shared via Campus Update');
+    parts.add('Shared via Campus Update\n$shareLink');
     return parts.join('\n\n');
   }
 
   /// Invokes the OS share sheet and falls back to clipboard on failure or
-  /// unsupported platforms.
+  /// unsupported platforms. The picture at [imageUrl] goes along when it can
+  /// be downloaded; otherwise the text is shared alone.
   Future<void> shareText({
     required BuildContext context,
     required String text,
     String? subject,
+    String? imageUrl,
   }) async {
     final origin = _shareOrigin(context);
     final messenger = ScaffoldMessenger.maybeOf(context);
+    final image = imageUrl != null && imageUrl.startsWith('http')
+        ? await _fetchImage(imageUrl)
+        : null;
     try {
       final result = await _client.share(
         ShareParams(
           text: text,
           subject: subject,
           title: subject,
+          files: image == null ? null : [image],
           sharePositionOrigin: origin,
         ),
       );
@@ -99,6 +120,37 @@ class ShareService {
       await _copyFallback(text, messenger);
     } on MissingPluginException {
       await _copyFallback(text, messenger);
+    }
+  }
+
+  /// Downloads the picture at [url] to a temporary file for the share
+  /// sheet. Null when it can't be fetched in a few seconds, as with an
+  /// expired link or no connection.
+  static Future<XFile?> downloadShareImage(String url) async {
+    try {
+      final res = await Dio().get<List<int>>(
+        url,
+        options: Options(
+          responseType: ResponseType.bytes,
+          sendTimeout: const Duration(seconds: 6),
+          receiveTimeout: const Duration(seconds: 6),
+        ),
+      );
+      final bytes = res.data;
+      if (bytes == null || bytes.isEmpty) return null;
+      final type = res.headers.value(Headers.contentTypeHeader) ?? '';
+      final (ext, mime) = type.contains('png')
+          ? ('png', 'image/png')
+          : type.contains('webp')
+          ? ('webp', 'image/webp')
+          : ('jpg', 'image/jpeg');
+      final file = File(
+        '${Directory.systemTemp.path}/campus-update-share.$ext',
+      );
+      await file.writeAsBytes(bytes, flush: true);
+      return XFile(file.path, mimeType: mime);
+    } catch (_) {
+      return null;
     }
   }
 
