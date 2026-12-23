@@ -79,6 +79,15 @@ abstract final class Routes {
   static const savedArticles = '/profile/saved';
   static String savedArticle(String id) => '$savedArticles/$id';
 
+  static final _sharedPost = RegExp(r'^/(news|events)/[^/]+$');
+
+  /// [location] when it is a post opened from a shared link (`/news/<id>` or
+  /// `/events/<id>`, the paths shared links carry), otherwise null.
+  static String? sharedPost(String location) =>
+      location != newsSearch && _sharedPost.hasMatch(location)
+      ? location
+      : null;
+
   /// Routes reachable without a session.
   static const unauthenticated = {
     splash,
@@ -109,6 +118,10 @@ final routerProvider = Provider<GoRouter>((ref) {
   final refresh = _AuthListenable(ref);
   ref.onDispose(refresh.dispose);
 
+  // A shared link opened while the app was still starting or signed out.
+  // The post opens once the person is signed in.
+  String? pendingSharedPost;
+
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
     initialLocation: Routes.splash,
@@ -117,6 +130,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       final status = ref.read(authProvider);
       final location = state.matchedLocation;
       final inUnauthenticatedZone = Routes.unauthenticated.contains(location);
+
+      if (status != AuthStatus.signedIn) {
+        pendingSharedPost = Routes.sharedPost(location) ?? pendingSharedPost;
+      } else if (pendingSharedPost != null &&
+          (inUnauthenticatedZone || location == Routes.home)) {
+        final post = pendingSharedPost;
+        pendingSharedPost = null;
+        return post;
+      }
 
       return switch (status) {
         // Session is still being restored; hold on the splash screen.

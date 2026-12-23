@@ -232,7 +232,7 @@ void main() {
       expect(args['paths'], isNull);
     });
 
-    test('shared text ends with the link to the app', () {
+    test('shared text ends with the link to the post', () {
       const article = NewsItem(
         id: 'n1',
         title: 'Title',
@@ -240,7 +240,10 @@ void main() {
         summary: 'Summary',
         author: 'Institution',
       );
-      expect(ShareService.formatNews(article), endsWith(shareLink));
+      expect(
+        ShareService.formatNews(article),
+        endsWith('https://campusupdate.divacatech.com/news/n1'),
+      );
     });
 
     testWidgets('falls back to clipboard when share channel throws', (
