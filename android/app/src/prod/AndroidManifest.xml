@@ -1,0 +1,20 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity android:name=".MainActivity">
+            <!-- Shared post links (https://campusupdate.divacatech.com/news/<id>
+                 and /events/<id>) open the app on that post. Android only
+                 does this once the website's /.well-known/assetlinks.json
+                 lists this app's signing certificate. Store app only: the
+                 links point at production posts. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https"/>
+                <data android:host="campusupdate.divacatech.com"/>
+                <data android:pathPrefix="/news/"/>
+                <data android:pathPrefix="/events/"/>
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
