@@ -240,7 +240,7 @@ void main() {
         summary: 'Summary',
         author: 'Institution',
       );
-      expect(ShareService.formatNews(article), endsWith(shareLink));
+      expect(ShareService.formatNews(article), endsWith(shareSite));
     });
 
     testWidgets('falls back to clipboard when share channel throws', (
