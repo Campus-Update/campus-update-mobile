@@ -79,6 +79,15 @@ abstract final class Routes {
   static const savedArticles = '/profile/saved';
   static String savedArticle(String id) => '$savedArticles/$id';
 
+  static final _sharedPost = RegExp(r'^/(news|events)/[^/]+$');
+
+  /// [location] when it is a post opened from a shared link (`/news/<id>` or
+  /// `/events/<id>`, the paths shared links carry), otherwise null.
+  static String? sharedPost(String location) =>
+      location != newsSearch && _sharedPost.hasMatch(location)
+      ? location
+      : null;
+
   /// Routes reachable without a session.
   static const unauthenticated = {
     splash,
