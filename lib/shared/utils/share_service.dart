@@ -93,7 +93,7 @@ class ShareService {
     if (desc.isNotEmpty) {
       parts.add(_truncate(desc, 250));
     }
-    parts.add('Shared via Campus Update\n$shareSite');
+    parts.add('Shared via Campus Update\n${eventShareLink(event.id)}');
     return parts.join('\n\n');
   }
 
