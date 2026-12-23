@@ -9,9 +9,17 @@ import 'package:share_plus/share_plus.dart';
 import '../../features/events/domain/event_item.dart';
 import '../../features/news/domain/news_item.dart';
 
-/// Where a shared post points people who don't have the app. Chat apps
-/// turn it into a link preview.
-const shareLink = 'https://campusupdate.divacatech.com';
+/// The website shared links live on. A link to a post opens the app on
+/// that post; without the app it opens a page that points to the stores.
+const shareSite = 'https://campusupdate.divacatech.com';
+
+/// The link shared with a news article. Its path is the app's own route to
+/// the article, which is how the app finds the post when the link is opened.
+String newsShareLink(String id) => '$shareSite/news/${Uri.encodeComponent(id)}';
+
+/// The link shared with an event.
+String eventShareLink(String id) =>
+    '$shareSite/events/${Uri.encodeComponent(id)}';
 
 /// Opens the platform share sheet for articles and events, with the post's
 /// picture attached when it has one, falling back to copying the formatted
@@ -59,7 +67,7 @@ class ShareService {
     if (author.isNotEmpty) {
       parts.add('Source: $author');
     }
-    parts.add('Shared via Campus Update\n$shareLink');
+    parts.add('Shared via Campus Update\n$shareSite');
     return parts.join('\n\n');
   }
 
@@ -85,7 +93,7 @@ class ShareService {
     if (desc.isNotEmpty) {
       parts.add(_truncate(desc, 250));
     }
-    parts.add('Shared via Campus Update\n$shareLink');
+    parts.add('Shared via Campus Update\n$shareSite');
     return parts.join('\n\n');
   }
 
