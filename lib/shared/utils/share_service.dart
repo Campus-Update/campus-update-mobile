@@ -67,7 +67,7 @@ class ShareService {
     if (author.isNotEmpty) {
       parts.add('Source: $author');
     }
-    parts.add('Shared via Campus Update\n$shareSite');
+    parts.add('Shared via Campus Update\n${newsShareLink(article.id)}');
     return parts.join('\n\n');
   }
 
