@@ -28,6 +28,10 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- Hand a tapped link's path to Flutter's router. -->
+            <meta-data
+                android:name="flutter_deeplinking_enabled"
+                android:value="true" />
             <!-- Shared post links (https://campusupdate.divacatech.com/news/<id>
                  and /events/<id>) open the app on that post. Android only
                  does this once the website's /.well-known/assetlinks.json
