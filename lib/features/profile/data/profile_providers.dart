@@ -97,23 +97,45 @@ class UserProfileNotifier extends Notifier<UserProfile?> {
     await setProfile(updated);
   }
 
-  /// Saves Edit profile's name with `PUT /auth/profile`. Students can't
-  /// change their faculty, department, programme or level.
+  /// Saves Edit profile to the API: the name and number with
+  /// `PUT /auth/profile`, then the academic choice with
+  /// `PUT /auth/academic-settings`. The phone keeps what the API returns.
   ///
-  /// Throws [ApiException] when the call fails, leaving the profile as it was.
-  Future<void> saveName({
+  /// Throws [ApiException] when either call fails, leaving the stored
+  /// profile as it was.
+  Future<void> saveDetails({
     required String firstName,
     required String lastName,
+    Institution? institution,
+    Faculty? faculty,
+    Department? department,
+    Programme? programme,
+    AcademicLevel? level,
   }) async {
     final current = state ?? const UserProfile();
-    final saved = await ref
-        .read(profileRepositoryProvider)
-        .updateDetails(
-          firstName: firstName,
-          lastName: lastName,
-          matriculationOrStaffNumber: current.matriculationOrStaffNumber,
+    final repo = ref.read(profileRepositoryProvider);
+
+    final afterDetails = await repo.updateDetails(
+      firstName: firstName,
+      lastName: lastName,
+      matriculationOrStaffNumber: current.matriculationOrStaffNumber,
+    );
+    final chosen = current
+        .mergedWith(afterDetails)
+        .copyWith(
+          institutionId: institution?.id,
+          facultyId: faculty?.id,
+          departmentId: department?.id,
+          programmeId: programme?.id,
+          academicLevelId: level?.id,
+          institutionName: institution?.name,
+          facultyName: faculty?.name,
+          departmentName: department?.name,
+          programmeName: programme?.name,
+          academicLevelName: level?.name,
         );
-    await setProfile(current.mergedWith(saved));
+    final saved = await repo.updateAcademicSettings(chosen);
+    await setProfile(chosen.mergedWith(saved));
   }
 
   /// Saves the feed settings from Preferences and Settings with
