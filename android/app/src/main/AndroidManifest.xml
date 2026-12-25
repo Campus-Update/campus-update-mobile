@@ -28,6 +28,10 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- Hand a tapped link's path to Flutter's router. -->
+            <meta-data
+                android:name="flutter_deeplinking_enabled"
+                android:value="true" />
         </activity>
         <!-- Push notifications: the status-bar icon and its tint. Without the
              icon Android draws the launcher icon as a white square. -->
